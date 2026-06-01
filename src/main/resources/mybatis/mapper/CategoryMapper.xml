@@ -1,0 +1,32 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.yuan.mapper.CategoryMapper">
+
+    <resultMap id="baseMap" type="com.yuan.model.entity.Category">
+        <id column="id" property="id"/>
+        <result column="name" property="name"/>
+        <result column="description" property="description"/>
+        <result column="sort" property="sort"/>
+        <result column="created_time" property="createdTime"/>
+    </resultMap>
+
+    <select id="queryById" resultMap="baseMap">
+        SELECT id, name FROM category WHERE id = #{id}
+    </select>
+
+    <select id="queryByIds" resultMap="baseMap">
+        SELECT id, name
+        FROM category
+        WHERE id IN
+        <foreach collection="ids" item="id" open="(" separator="," close=")">
+            #{id}
+        </foreach>
+    </select>
+
+    <select id="queryAll" resultMap="baseMap">
+        SELECT id, name, description, sort, created_time
+        FROM category
+        ORDER BY sort
+    </select>
+
+</mapper>

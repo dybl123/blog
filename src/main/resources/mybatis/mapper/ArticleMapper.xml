@@ -1,0 +1,106 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.yuan.mapper.ArticleMapper">
+
+    <resultMap id="baseMap" type="com.yuan.model.entity.Article">
+        <id column="id" property="id"/>
+        <result column="title" property="title"/>
+        <result column="content" property="content"/>
+        <result column="category_id" property="categoryId"/>
+        <result column="cover_image" property="coverImage"/>
+        <result column="is_visible" property="isVisible"/>
+        <result column="view_count" property="viewCount"/>
+        <result column="like_count" property="likeCount"/>
+        <result column="comment_count" property="commentCount"/>
+        <result column="created_time" property="createdTime"/>
+        <result column="updated_time" property="updatedTime"/>
+    </resultMap>
+
+    <select id="queryArticleSummaryPage" parameterType="com.yuan.model.dto.common.ArticleListQueryDTO" resultMap="baseMap">
+        SELECT DISTINCT a.id, a.title, a.category_id, a.is_visible, a.view_count, a.like_count, a.comment_count, a.created_time, a.updated_time
+        FROM article a
+        <if test="tagId != null">
+            INNER JOIN article_tag at ON a.id = at.article_id
+        </if>
+        <where>
+            <if test="categoryId != null">
+                AND a.category_id = #{categoryId}
+            </if>
+            <if test="isVisible != null">
+                AND a.is_visible = #{isVisible}
+            </if>
+            <if test="tagId != null">
+                AND at.tag_id = #{tagId}
+            </if>
+            <if test="keyword != null and keyword != ''">
+                AND (a.title LIKE CONCAT('%', #{keyword}, '%'))
+            </if>
+        </where>
+        ORDER BY a.created_time DESC
+        LIMIT #{offset}, #{size}
+    </select>
+
+    <select id="countByCondition" parameterType="com.yuan.model.dto.common.ArticleListQueryDTO" resultType="java.lang.Integer">
+        SELECT COUNT(DISTINCT a.id)
+        FROM article a
+        <if test="tagId != null">
+            INNER JOIN article_tag at ON a.id = at.article_id
+        </if>
+        <where>
+            <if test="categoryId != null">
+                AND a.category_id = #{categoryId}
+            </if>
+            <if test="isVisible != null">
+                AND a.is_visible = #{isVisible}
+            </if>
+            <if test="tagId != null">
+                AND at.tag_id = #{tagId}
+            </if>
+            <if test="keyword != null and keyword != ''">
+                AND (a.title LIKE CONCAT('%', #{keyword}, '%'))
+            </if>
+        </where>
+    </select>
+
+    <select id="queryArticleDetailById" parameterType="java.lang.Integer" resultMap="baseMap">
+        SELECT id, title, content, category_id, cover_image, is_visible, view_count, like_count, comment_count, created_time, updated_time
+        FROM article
+        WHERE id = #{id}
+    </select>
+
+    <insert id="insert" useGeneratedKeys="true" keyProperty="id">
+        INSERT INTO article (title, content, category_id, cover_image, is_visible)
+        VALUES (#{title}, #{content}, #{categoryId}, #{coverImage}, #{isVisible})
+    </insert>
+
+    <delete id="deleteById">
+        DELETE FROM article WHERE id = #{id}
+    </delete>
+
+    <update id="update">
+        UPDATE article SET title = #{title}, content = #{content}, category_id = #{categoryId},
+                           cover_image = #{coverImage}, is_visible = #{isVisible}
+                       WHERE id = #{id}
+    </update>
+
+    <update id="incrementViewCount">
+        UPDATE article SET view_count = view_count + 1 WHERE id = #{id}
+    </update>
+
+    <update id="incrementLikeCount">
+        UPDATE article SET like_count = like_count + 1 WHERE id = #{id}
+    </update>
+
+    <update id="decrementLikeCount">
+        UPDATE article SET like_count = like_count - 1 WHERE id = #{id} AND like_count > 0
+    </update>
+
+    <update id="incrementCommentCount">
+        UPDATE article SET comment_count = comment_count + 1 WHERE id = #{id}
+    </update>
+
+    <update id="decrementCommentCount">
+        UPDATE article SET comment_count = comment_count - 1 WHERE id = #{id} AND comment_count > 0
+    </update>
+
+</mapper>

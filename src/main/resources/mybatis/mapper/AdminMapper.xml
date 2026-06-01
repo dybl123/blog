@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.yuan.mapper.AdminMapper">
+
+    <resultMap id="baseMap" type="com.yuan.model.entity.Admin">
+        <id column="id" property="id"/>
+        <result column="name" property="name"/>
+        <result column="password" property="password"/>
+        <result column="status" property="status"/>
+        <result column="last_login_time" property="lastLoginTime"/>
+        <result column="created_time" property="createdTime"/>
+        <result column="updated_time" property="updatedTime"/>
+    </resultMap>
+
+    <select id="selectByName" resultMap="baseMap">
+        SELECT id, name, password, status, last_login_time, created_time, updated_time
+        FROM admin WHERE name = #{name}
+    </select>
+
+    <select id="selectById" resultMap="baseMap">
+        SELECT id, name, password, status, last_login_time, created_time, updated_time
+        FROM admin WHERE id = #{id}
+    </select>
+
+    <update id="updateLastLoginTime">
+        UPDATE admin SET last_login_time = NOW() WHERE id = #{id}
+    </update>
+
+</mapper>

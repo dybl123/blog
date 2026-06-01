@@ -1,0 +1,61 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.yuan.mapper.ProjectMapper">
+
+    <resultMap id="baseMap" type="com.yuan.model.entity.Project">
+        <id column="id" property="id"/>
+        <result column="title" property="title"/>
+        <result column="cover_image" property="coverImage"/>
+        <result column="description" property="description"/>
+        <result column="detail_intro" property="detailIntro"/>
+        <result column="project_link" property="projectLink"/>
+        <result column="github_link" property="githubLink"/>
+        <result column="sort" property="sort"/>
+        <result column="created_time" property="createdTime"/>
+        <result column="updated_time" property="updatedTime"/>
+    </resultMap>
+
+    <select id="queryPage" parameterType="com.yuan.model.dto.common.ProjectListQueryDTO" resultMap="baseMap">
+        SELECT id, title, cover_image, description, detail_intro, project_link, github_link, sort, created_time, updated_time
+        FROM project
+        <where>
+            <if test="title != null and title != ''">
+                AND title LIKE CONCAT('%', #{title}, '%')
+            </if>
+            <if test="description != null and description != ''">
+                AND description LIKE CONCAT('%', #{description}, '%')
+            </if>
+        </where>
+        ORDER BY sort
+        LIMIT #{offset}, #{size}
+    </select>
+
+    <select id="countByCondition" parameterType="com.yuan.model.dto.common.ProjectListQueryDTO" resultType="java.lang.Integer">
+        SELECT COUNT(*) FROM project
+        <where>
+            <if test="title != null and title != ''">
+                AND title LIKE CONCAT('%', #{title}, '%')
+            </if>
+            <if test="description != null and description != ''">
+                AND description LIKE CONCAT('%', #{description}, '%')
+            </if>
+        </where>
+    </select>
+
+    <insert id="insert" useGeneratedKeys="true" keyProperty="id">
+        INSERT INTO project (title, cover_image, description, detail_intro, project_link, github_link, sort)
+        VALUES (#{title}, #{coverImage}, #{description}, #{detailIntro}, #{projectLink}, #{githubLink}, #{sort})
+    </insert>
+
+    <update id="update">
+        UPDATE project
+        SET title = #{title}, cover_image = #{coverImage}, description = #{description},
+            detail_intro = #{detailIntro}, project_link = #{projectLink}, github_link = #{githubLink}, sort = #{sort}
+        WHERE id = #{id}
+    </update>
+
+    <delete id="deleteById">
+        DELETE FROM project WHERE id = #{id}
+    </delete>
+
+</mapper>

@@ -1,0 +1,59 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.yuan.mapper.VisitStatisticMapper">
+
+    <resultMap id="baseMap" type="com.yuan.model.entity.VisitStatistic">
+        <id column="id" property="id"/>
+        <result column="visit_date" property="visitDate"/>
+        <result column="pv_count" property="pvCount"/>
+        <result column="uv_count" property="uvCount"/>
+        <result column="created_time" property="createdTime"/>
+        <result column="updated_time" property="updatedTime"/>
+    </resultMap>
+
+    <select id="queryList" parameterType="com.yuan.model.dto.common.StatisticListQueryDTO" resultMap="baseMap">
+        SELECT id, visit_date, pv_count, uv_count, created_time, updated_time
+        FROM visit_statistic
+        <where>
+            <choose>
+                <when test="year != null and year != '' or month != null and month != ''">
+                    <if test="year != null and year != ''">
+                        AND visit_date LIKE CONCAT(#{year}, '%')
+                    </if>
+                    <if test="month != null and month != ''">
+                        AND visit_date LIKE CONCAT('%-', #{month}, '-%')
+                    </if>
+                </when>
+                <otherwise>
+                    AND visit_date >= DATE_SUB(CURDATE(), INTERVAL 30 DAY)
+                </otherwise>
+            </choose>
+        </where>
+        ORDER BY visit_date DESC
+    </select>
+
+    <select id="findByDate" parameterType="java.time.LocalDate" resultMap="baseMap">
+        SELECT id, visit_date, pv_count, uv_count, created_time, updated_time
+        FROM visit_statistic
+        WHERE visit_date = #{date}
+        LIMIT 1
+    </select>
+
+    <insert id="insert" useGeneratedKeys="true" keyProperty="id">
+        INSERT INTO visit_statistic (visit_date, pv_count, uv_count)
+        VALUES (#{visitDate}, #{pvCount}, #{uvCount})
+    </insert>
+
+    <update id="incrementPv">
+        UPDATE visit_statistic SET pv_count = pv_count + 1 WHERE visit_date = #{date}
+    </update>
+
+    <update id="incrementUv">
+        UPDATE visit_statistic SET uv_count = uv_count + 1 WHERE visit_date = #{date}
+    </update>
+
+    <update id="updateUvCount">
+        UPDATE visit_statistic SET uv_count = #{uvCount} WHERE visit_date = #{date}
+    </update>
+
+</mapper>

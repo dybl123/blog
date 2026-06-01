@@ -1,0 +1,35 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.yuan.mapper.LeaveWordMapper">
+
+    <resultMap id="baseMap" type="com.yuan.model.entity.LeaveWord">
+        <id column="id" property="id"/>
+        <result column="nickname" property="nickname"/>
+        <result column="email" property="email"/>
+        <result column="content" property="content"/>
+        <result column="is_visible" property="isVisible"/>
+        <result column="created_time" property="createdTime"/>
+    </resultMap>
+
+    <select id="queryAll" resultMap="baseMap">
+        SELECT id, nickname, email, content, is_visible, created_time
+        FROM leave_word
+        ORDER BY created_time DESC
+    </select>
+
+    <select id="queryInvisible" resultMap="baseMap">
+        SELECT id, nickname, email, content, is_visible, created_time
+        FROM leave_word
+        WHERE is_visible = false
+        ORDER BY created_time DESC
+    </select>
+
+    <update id="updateVisible">
+        UPDATE leave_word SET is_visible = #{isVisible} WHERE id = #{id}
+    </update>
+
+    <delete id="deleteById">
+        DELETE FROM leave_word WHERE id = #{id}
+    </delete>
+
+</mapper>

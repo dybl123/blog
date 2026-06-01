@@ -1,0 +1,55 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.yuan.mapper.SettingMapper">
+
+    <resultMap id="dataMap" type="com.yuan.model.entity.Setting">
+        <id column="id" property="id"/>
+        <result column="setting_key" property="settingKey"/>
+        <result column="setting_value" property="settingValue"/>
+        <result column="description" property="description"/>
+        <result column="updated_time" property="updatedTime"/>
+    </resultMap>
+
+    <select id="queryPage" parameterType="com.yuan.model.dto.common.SettingListQueryDTO" resultMap="dataMap">
+        SELECT id, setting_key, setting_value, description, updated_time
+        FROM setting
+        <where>
+            <if test="key != null and key != ''">
+                AND setting_key LIKE CONCAT('%', #{key}, '%')
+            </if>
+            <if test="description != null and description != ''">
+                AND description LIKE CONCAT('%', #{description}, '%')
+            </if>
+        </where>
+        ORDER BY id DESC
+        LIMIT #{offset}, #{size}
+    </select>
+
+    <select id="countByCondition" parameterType="com.yuan.model.dto.common.SettingListQueryDTO" resultType="java.lang.Integer">
+        SELECT COUNT(*) FROM setting
+        <where>
+            <if test="key != null and key != ''">
+                AND setting_key LIKE CONCAT('%', #{key}, '%')
+            </if>
+            <if test="description != null and description != ''">
+                AND description LIKE CONCAT('%', #{description}, '%')
+            </if>
+        </where>
+    </select>
+
+    <insert id="insert" useGeneratedKeys="true" keyProperty="id">
+        INSERT INTO setting (setting_key, setting_value, description)
+        VALUES (#{settingKey}, #{settingValue}, #{description})
+    </insert>
+
+    <update id="update">
+        UPDATE setting
+        SET setting_key = #{settingKey}, setting_value = #{settingValue}, description = #{description}
+        WHERE id = #{id}
+    </update>
+
+    <delete id="deleteById">
+        DELETE FROM setting WHERE id = #{id}
+    </delete>
+
+</mapper>
