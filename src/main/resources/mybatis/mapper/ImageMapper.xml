@@ -1,0 +1,47 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.yuan.mapper.ImageMapper">
+
+    <resultMap id="baseMap" type="com.yuan.model.entity.Image">
+        <id column="id" property="id"/>
+        <result column="image_url" property="imageUrl"/>
+        <result column="remark" property="remark"/>
+        <result column="created_time" property="createdTime"/>
+    </resultMap>
+
+    <select id="queryPage" parameterType="com.yuan.model.dto.common.ImageListQueryDTO" resultMap="baseMap">
+        SELECT id, image_url, remark, created_time FROM image
+        <where>
+            <if test="remark != null and remark != ''">
+                AND remark LIKE CONCAT('%', #{remark}, '%')
+            </if>
+        </where>
+        ORDER BY created_time DESC LIMIT #{offset}, #{size}
+    </select>
+
+    <select id="countByCondition" parameterType="com.yuan.model.dto.common.ImageListQueryDTO" resultType="java.lang.Integer">
+        SELECT COUNT(*) FROM image
+        <where>
+            <if test="remark != null and remark != ''">
+                AND remark LIKE CONCAT('%', #{remark}, '%')
+            </if>
+        </where>
+    </select>
+
+    <insert id="insert" useGeneratedKeys="true" keyProperty="id">
+        INSERT INTO image (image_url, remark) VALUES (#{imageUrl}, #{remark})
+    </insert>
+
+    <delete id="deleteById">
+        DELETE FROM image WHERE id = #{id}
+    </delete>
+
+    <select id="selectById" resultMap="baseMap">
+        SELECT id, image_url, remark, created_time FROM image WHERE id = #{id}
+    </select>
+
+    <update id="updateRemark">
+        UPDATE image SET remark = #{remark} WHERE id = #{id}
+    </update>
+
+</mapper>

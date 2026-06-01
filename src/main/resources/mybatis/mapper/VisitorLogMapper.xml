@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.yuan.mapper.VisitorLogMapper">
+
+    <insert id="insert" useGeneratedKeys="true" keyProperty="id">
+        INSERT IGNORE INTO visitor_log (visit_date, visitor_id)
+        VALUES (#{visitDate}, #{visitorId})
+    </insert>
+
+    <select id="countByDate" parameterType="java.time.LocalDate" resultType="int">
+        SELECT COUNT(*) FROM visitor_log WHERE visit_date = #{date}
+    </select>
+
+    <delete id="deleteNotToday">
+        DELETE FROM visitor_log WHERE visit_date != #{today}
+    </delete>
+
+</mapper>
